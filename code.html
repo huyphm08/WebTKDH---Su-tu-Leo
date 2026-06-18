@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trạm Nước Cam Của Leo 🍊 | Học Cộng Trừ Phân Số</title>
+  
+  <!-- Tailwind CSS Play CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Google Fonts & FontAwesome Icons -->
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Canvas Confetti cho hiệu ứng chiến thắng -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+  <style>
+body { font-family: 'Roboto', sans-serif; user-select: none; }
+
+    /* Hiệu ứng chất lỏng đổ nước */
+    .juice-orange { background: linear-gradient(to top, #ea580c, #fb923c); transition: height 0.6s ease-in-out; }
+    .juice-yellow { background: linear-gradient(to top, #d97706, #fcd34d); transition: height 0.6s ease-in-out; }
+    .juice-mix { background: linear-gradient(to top, #f97316, #facc15); transition: height 0.8s ease-in-out; }
+    
+    /* Thiết kế nút bấm 3D kiểu trò chơi */
+    .btn-3d-purple { position: relative; transition: all 0.1s ease; box-shadow: 0 6px 0 #4f46e5; }
+    .btn-3d-purple:active { transform: translateY(4px); box-shadow: 0 2px 0 #4f46e5; }
+    
+    .btn-3d-green { position: relative; transition: all 0.1s ease; box-shadow: 0 6px 0 #16a34a; }
+    .btn-3d-green:active { transform: translateY(4px); box-shadow: 0 2px 0 #16a34a; }
+
+    .btn-3d-orange { position: relative; transition: all 0.1s ease; box-shadow: 0 6px 0 #ea580c; }
+    .btn-3d-orange:active { transform: translateY(4px); box-shadow: 0 2px 0 #ea580c; }
+
+    .btn-choice { position: relative; transition: all 0.1s ease; box-shadow: 0 4px 0 #e2e8f0; }
+    .btn-choice:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 #e2e8f0; }
+
+    .theme-chip { transition: all 0.2s ease; }
+    .theme-chip.selected { background-color: #ffedd5; border-color: #f97316; color: #ea580c; transform: scale(1.05); }
+
+    /* Hiệu ứng rung lắc khi chọn sai */
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+    .shake-anim { animation: shake 0.2s ease-in-out 2; }
+
+    /* Ẩn hiện các hoạt động */
+    .activity-card { display: none; }
+    .activity-card.active { display: block; animation: slideUp 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); }
+    
+    @keyframes slideUp {
+      from { transform: translateY(20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+  </style>
+</head>
+<body class="bg-gradient-to-br from-orange-50 to-amber-100 text-[#3c3c3c] min-h-screen flex flex-col items-center p-4">
+
+  <!-- TOAST THÔNG BÁO NHANH -->
+  <div id="toast" class="fixed top-5 right-5 z-50 transform translate-x-80 opacity-0 transition-all duration-300 flex items-center gap-3 bg-white border-2 border-green-400 p-4 rounded-2xl shadow-2xl max-w-sm">
+    <span id="toast-icon" class="text-2xl">🎉</span>
+    <p id="toast-msg" class="font-bold text-sm text-green-700"></p>
+  </div>
+
+  <!-- BẢNG ĐIỂM & TIẾN TRÌNH ĐỒNG BỘ -->
+  <div class="w-full max-w-xl bg-white/90 backdrop-blur-md border-2 border-orange-200 rounded-2xl p-4 mb-4 flex justify-between items-center shadow-md sticky top-2 z-40">
+    <div class="flex items-center gap-3">
+      <span class="text-4xl">🦁</span>
+      <div>
+        <h4 class="font-black text-sm text-slate-800">Sư Tử Leo</h4>
+        <p class="text-[20px] text-orange-600 font-extrabold" id="rank-badge"><i class="fa-solid fa-graduation-cap"></i> Học viên Tập Sự</p>
+      </div>
+    </div>
+    <div class="bg-orange-100 text-orange-700 font-black px-4 py-2 rounded-full border-2 border-orange-300 flex items-center gap-1.5 text-xs">
+      <i class="fa-solid fa-bolt text-orange-500"></i> <span id="global-xp">0</span> XP
+    </div>
+  </div>
+
+  <!-- BÀN CHƠI CHÍNH CHỨA 5 HOẠT ĐỘNG -->
+  <main class="w-full max-w-xl bg-white border-4 border-orange-300 rounded-3xl p-6 shadow-xl relative min-h-[520px] flex flex-col justify-between">
+    
+    <!-- ========================================== -->
+    <!-- HOẠT ĐỘNG 1: GHI NHỚ QUY TẮC (REMEMBERING) -->
+    <!-- ========================================== -->
+    <div id="act-1" class="activity-card active space-y-6">
+      <div class="text-center space-y-1">
+        <span class="bg-orange-100 text-orange-700 font-extrabold text-[15px] px-3 py-1 rounded-full uppercase tracking-wider"><i class="fa-solid fa-star"></i> Hoạt động 1: Ghi nhớ</span>
+        <h2 class="text-2xl font-black text-slate-800">Bí Kíp Pha Chế Nước Cam Của Leo</h2>
+      </div>
+      
+      <div class="bg-gradient-to-r from-orange-50 to-amber-50 border-2 border-orange-100 rounded-2xl p-5 space-y-4 shadow-inner">
+        <p class="font-bold text-slate-700 text-center text-xm leading-relaxed">Muốn cộng hoặc trừ hai phân số <span class="text-orange-600 underline">khác mẫu số</span>, bé chỉ cần nhớ quy tắc nằm lòng này:</p>
+        
+        <div class="space-y-3">
+          <div class="flex items-center gap-3 bg-white p-3 rounded-xl border border-orange-200 shadow-sm">
+            <span class="w-6 h-6 rounded-full bg-orange-500 text-white flex items-center justify-center font-bold text-xs">1</span>
+            <p class="text-xm font-bold text-slate-700">**Quy đồng mẫu số:** Đổi chúng về cùng một vạch chia (mẫu số chung).</p>
+          </div>
+          <div class="flex items-center gap-3 bg-white p-3 rounded-xl border border-orange-200 shadow-sm">
+            <span class="w-6 h-6 rounded-full bg-amber-500 text-white flex items-center justify-center font-bold text-xs">2</span>
+            <p class="text-xm font-bold text-slate-700">**Tính toán tử số:** Cộng hoặc trừ các số ở trên, giữ nguyên mẫu số chung.</p>
+          </div>
+        </div>
+      </div>
+      
+      <button onclick="window.changeActivity(2, 10)" class="w-full bg-emerald-500 text-white font-black py-3.5 rounded-2xl btn-3d-green uppercase tracking-wider text-xm">
+        Bắt Đầu Trải Nghiệm Thực Tế ➔
+      </button>
+    </div>
+
+
+    <!-- ========================================== -->
+    <!-- HOẠT ĐỘNG 2: THẤU HIỂU TRỰC QUAN (UNDERSTANDING) -->
+    <!-- ========================================== -->
+    <div id="act-2" class="activity-card space-y-5">
+      <div class="text-center space-y-1">
+        <span class="bg-indigo-100 text-indigo-700 font-extrabold text-[15px] px-3 py-1 rounded-full uppercase tracking-wider"><i class="fa-solid fa-glass-water"></i> Hoạt động 2: Thấu hiểu trực quan</span>
+        <h2 class="text-2xl font-black text-slate-800">Trạm Trộn Nước Giải Khát 🍹</h2>
+      </div>
+
+      <div class="bg-amber-50 border border-amber-200 p-3 rounded-xl text-slate-700 text-xm space-y-1">
+        <p class="font-black text-orange-700">🎯 Thử thách dành cho bé:</p>
+        <p class="font-medium leading-relaxed">Hãy gộp <span class="text-orange-500 font-bold">1/2 cốc nước cam</span> và <span class="text-amber-600 font-bold">1/3 cốc nước dứa</span> vào chiếc cốc lớn. Bé hãy kéo thanh trượt để đổi vạch chia của chiếc cốc lớn sao cho đọc được chính xác mực nước gộp nhé!</p>
+      </div>
+
+      <!-- Mô phỏng ly nước trực quan -->
+      <div class="flex justify-center items-end gap-6 bg-slate-50 border border-slate-200 rounded-2xl p-4">
+        <!-- Cốc nước cam -->
+        <div class="flex flex-col items-center space-y-1">
+          <div class="w-12 h-24 border-2 border-slate-700 rounded-b-lg relative bg-white overflow-hidden shadow-inner">
+            <div class="absolute bottom-0 left-0 right-0 h-1/2 juice-orange"></div>
+            <div class="absolute top-1/2 left-0 right-0 h-0.5 bg-slate-800/30"></div>
+          </div>
+          <span class="text-xm font-black text-orange-600">Nước Cam (1/2)</span>
+        </div>
+
+        <!-- Cốc nước lớn để gộp -->
+        <div class="flex flex-col items-center space-y-1">
+          <div class="w-20 h-32 border-4 border-slate-700 rounded-b-2xl relative bg-white overflow-hidden shadow-md">
+            <!-- Lượng nước dâng lên tổng (1/2 + 1/3 = 5/6) -->
+            <div class="absolute bottom-0 left-0 right-0 h-[83.33%] juice-mix"></div>
+            <!-- Vạch chia động -->
+            <div id="cup-dynamic-lines" class="absolute inset-0 pointer-events-none"></div>
+          </div>
+          <span class="text-xm font-black text-indigo-600">Cốc Lớn Kết Quả</span>
+        </div>
+
+        <!-- Cốc nước dứa -->
+        <div class="flex flex-col items-center space-y-1">
+          <div class="w-12 h-24 border-2 border-slate-700 rounded-b-lg relative bg-white overflow-hidden shadow-inner">
+            <div class="absolute bottom-0 left-0 right-0 h-1/3 juice-yellow"></div>
+            <div class="absolute top-1/3 left-0 right-0 h-0.5 bg-slate-800/20"></div>
+            <div class="absolute top-2/3 left-0 right-0 h-0.5 bg-slate-800/20"></div>
+          </div>
+          <span class="text-xm font-black text-amber-600">Nước Dứa (1/3)</span>
+        </div>
+      </div>
+
+      <!-- Thanh trượt điều khiển mẫu số chung -->
+      <div class="bg-blue-50 border border-blue-200 rounded-xl p-3 text-center space-y-1.5">
+        <div class="flex justify-between items-center text-xs font-black text-slate-700">
+          <span>⚙️ ĐỔI VẠCH CHIA CỦA CỐC LỚN SANG LOẠI:</span>
+          <span id="txt-current-vach" class="text-xs text-indigo-600 bg-white px-2.5 py-0.5 rounded-full border-2 border-indigo-300 font-black">2 Vạch</span>
+        </div>
+        <input type="range" id="slider-vach" min="2" max="12" value="2" oninput="window.updateCupSimulation()" class="w-full h-2 bg-blue-200 rounded-lg appearance-none cursor-pointer accent-indigo-600">
+      </div>
+
+      <button onclick="window.verifyCupLines()" class="w-full bg-indigo-600 text-white font-black py-3.5 rounded-2xl btn-3d-purple uppercase tracking-wider text-xs">
+        🧪 Xác Nhận Vạch Chia & Đọc Kết Quả
+      </button>
+    </div>
+
+
+    <!-- ========================================== -->
+    <!-- HOẠT ĐỘNG 3: THỬ THÁCH VẬN DỤNG (APPLYING) -->
+    <!-- ========================================== -->
+    <div id="act-3" class="activity-card space-y-5">
+      <div class="flex justify-between items-center">
+        <span class="bg-purple-100 text-purple-700 font-extrabold text-[15px] px-3 py-1 rounded-full uppercase tracking-wider"><i class="fa-solid fa-bolt"></i> Hoạt động 3: Vận dụng nhanh</span>
+        <span id="quiz-counter" class="text-xs text-slate-400 font-extrabold uppercase">Câu 1/3</span>
+      </div>
+
+      <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-5 text-center space-y-4 shadow-inner">
+        <p class="text-xs font-black text-slate-500 uppercase tracking-wide">Bé hãy giúp Leo tính nhanh lượng nước cam sau khi gộp:</p>
+        
+        <!-- Hiển thị phân số trực quan -->
+        <div class="flex justify-center items-center gap-3 inline-flex mx-auto font-black text-xl text-slate-700">
+          <div class="text-center">
+            <span id="q-tuso1" class="text-orange-500">1</span>
+            <div class="w-6 h-0.5 bg-slate-700 my-0.5 mx-auto"></div>
+            <span id="q-mauso1">5</span>
+          </div>
+          <span id="q-operator" class="text-slate-400">＋</span>
+          <div class="text-center">
+            <span id="q-tuso2" class="text-amber-500">2</span>
+            <div class="w-6 h-0.5 bg-slate-700 my-0.5 mx-auto"></div>
+            <span id="q-mauso2">5</span>
+          </div>
+          <span class="text-slate-400">＝</span>
+          <div class="w-10 h-10 bg-indigo-50 border-2 border-dashed border-indigo-300 rounded-xl flex items-center justify-center text-base text-indigo-500 animate-pulse">?</div>
+        </div>
+      </div>
+
+      <!-- 4 lựa chọn đáp án -->
+      <div id="quiz-grid-options" class="grid grid-cols-2 gap-3"></div>
+    </div>
+
+
+    <!-- ========================================== -->
+    <!-- HOẠT ĐỘNG 4: THÁM TỬ TÌM LỖI SAI (ANALYZING) -->
+    <!-- ========================================== -->
+    <div id="act-4" class="activity-card space-y-5">
+      <div class="text-center space-y-1">
+        <span class="bg-rose-100 text-rose-700 font-extrabold text-[15px] px-3 py-1 rounded-full uppercase tracking-wider"><i class="fa-solid fa-mask"></i> Hoạt động 4: Phân tích lỗi sai</span>
+        <h2 class="text-xl font-black text-slate-800">Bắt Lỗi Sai Của Bạn Voi 🐘</h2>
+      </div>
+
+      <p class="text-xm font-semibold text-slate-600 leading-relaxed">Bạn Voi làm phép trừ hai loại nước cốc khác vạch chia <span class="font-bold text-slate-800">1/3 - 1/4</span> như sau:</p>
+
+      <div class="bg-rose-50 border-2 border-rose-100 rounded-2xl p-4 text-center">
+        <div class="inline-flex items-center gap-2 text-base font-black text-rose-600">
+          <span>1/3 - 1/4</span>
+          <span>=</span>
+          <div class="text-center">
+            <span>1 - 1</span>
+            <div class="w-12 h-0.5 bg-rose-600 my-0.5 mx-auto"></div>
+            <span>4 - 3</span>
+          </div>
+          <span>=</span>
+          <span>0/1 = 0</span>
+          <span class="text-lg ml-1">❌</span>
+        </div>
+      </div>
+
+      <div class="bg-amber-50 border border-amber-200 p-3 rounded-xl text-xm font-bold text-amber-800">
+        💡 Gợi ý từ Leo: Bạn Voi đã lấy tử số trừ tử số, mẫu số trừ mẫu số khi chúng chưa cùng một loại vạch chia!
+      </div>
+
+      <div class="space-y-3 pt-1">
+        <button onclick="window.checkAnalyzeSelection(false, this)" class="w-full p-3.5 bg-white border-2 border-slate-200 text-left rounded-xl text-xm font-bold hover:bg-slate-50 transition-all btn-choice">A. Bạn Voi tính đúng, vì 1 trừ 1 bằng 0 thì phân số bằng 0.</button>
+        <button onclick="window.checkAnalyzeSelection(true, this)" class="w-full p-3.5 bg-white border-2 border-slate-200 text-left rounded-xl text-xm font-bold hover:bg-slate-50 transition-all btn-choice">B. Bạn Voi sai rồi! Phải quy đồng đưa về mẫu số chung là 12 (thành 4/12 - 3/12) rồi mới trừ tử số để ra kết quả bằng 1/12.</button>
+      </div>
+    </div>
+
+
+    <!-- ========================================== -->
+    <!-- HOẠT ĐỘNG 5: TỰ SÁNG TẠO ĐỀ TOÁN (CREATING) -->
+    <!-- ========================================== -->
+    <div id="act-5" class="activity-card space-y-4">
+      <div class="text-center space-y-1">
+        <span class="bg-amber-100 text-amber-700 font-extrabold text-[15px] px-3 py-1 rounded-full uppercase tracking-wider"><i class="fa-solid fa-wand-magic-sparkles"></i> Hoạt động 5: Tự sáng tạo</span>
+        <h2 class="text-xl font-black text-slate-800">Nhà Sáng Chế Công Thức Nước 🧪</h2>
+      </div>
+
+      <!-- Chọn hương vị -->
+      <div class="space-y-1">
+        <label class="text-[15px] font-black text-slate-400 uppercase tracking-wide">Bước 1: Chọn loại nước giải khát</label>
+        <div class="grid grid-cols-3 gap-2">
+          <button onclick="window.selectFlavor('Nước Ép Dưa Hấu 🍉', this)" class="theme-chip p-2 bg-slate-50 border-2 border-slate-200 rounded-xl font-bold text-xm flex items-center justify-center gap-1 hover:bg-slate-100 selected">
+            <span>🍉</span><span>Dưa Hấu</span>
+          </button>
+          <button onclick="window.selectFlavor('Sinh Tố Xoài 🥭', this)" class="theme-chip p-2 bg-slate-50 border-2 border-slate-200 rounded-xl font-bold text-xm flex items-center justify-center gap-1 hover:bg-slate-100">
+            <span>🥭</span><span>Xoài</span>
+          </button>
+          <button onclick="window.selectFlavor('Nước Chanh Tươi 🍋', this)" class="theme-chip p-2 bg-slate-50 border-2 border-slate-200 rounded-xl font-bold text-xm flex items-center justify-center gap-1 hover:bg-slate-100">
+            <span>🍋</span><span>Chanh</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Trượt chọn phân số tự chế -->
+      <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-3">
+        <p class="text-[15px] font-black text-slate-400 uppercase">Bước 2: Kéo thanh trượt đổi lượng nước</p>
+        
+        <div class="grid grid-cols-2 gap-4">
+          <!-- Phân số 1 -->
+          <div class="bg-white p-2 rounded-lg border text-center space-y-1.5">
+            <div class="inline-block font-black text-sm">
+              <span id="lbl-cr-num" class="text-orange-500">1</span>
+              <div class="w-5 h-0.5 bg-slate-400 my-0.5 mx-auto"></div>
+              <span id="lbl-cr-den">3</span>
+            </div>
+            <div class="space-y-1">
+              <input type="range" id="cr-range-num" min="1" max="5" value="1" oninput="window.updateCreativeFormula()" class="w-full h-1 bg-orange-100 appearance-none cursor-pointer accent-orange-500">
+              <input type="range" id="cr-range-den" min="2" max="6" value="3" oninput="window.updateCreativeFormula()" class="w-full h-1 bg-slate-200 appearance-none cursor-pointer accent-slate-600">
+            </div>
+          </div>
+
+          <!-- Phân số 2 -->
+          <div class="bg-white p-2 rounded-lg border text-center space-y-1.5">
+            <div class="inline-block font-black text-sm">
+              <span id="lbl-cr-num2" class="text-amber-500">1</span>
+              <div class="w-5 h-0.5 bg-slate-400 my-0.5 mx-auto"></div>
+              <span id="lbl-cr-den2">2</span>
+            </div>
+            <div class="space-y-1">
+              <input type="range" id="cr-range-num2" min="1" max="5" value="1" oninput="window.updateCreativeFormula()" class="w-full h-1 bg-amber-100 appearance-none cursor-pointer accent-amber-500">
+              <input type="range" id="cr-range-den2" min="2" max="6" value="2" oninput="window.updateCreativeFormula()" class="w-full h-1 bg-slate-200 appearance-none cursor-pointer accent-slate-600">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Xem trước đề toán tự tạo -->
+      <div class="bg-gradient-to-br from-orange-50 to-amber-50 border-2 border-orange-200 p-3 rounded-xl shadow-inner relative">
+        <span class="absolute top-1 right-2 text-[10px] font-black bg-orange-400 text-white px-1.5 rounded-full uppercase">Đề toán của bé</span>
+        <p id="creative-text-preview" class="text-xm font-bold text-slate-700 leading-relaxed italic pt-1">Đang lập công thức đề bài...</p>
+      </div>
+
+      <button onclick="window.publishProblem()" class="w-full bg-orange-500 text-white font-black py-3 rounded-2xl btn-3d-orange uppercase tracking-wider text-xm">
+        🚀 Lưu Đề Toán Vào Bộ Sưu Tập
+      </button>
+
+      <!-- Danh sách đề toán đã lưu -->
+      <div id="creative-history-box" class="max-h-20 overflow-y-auto space-y-1 pt-1 border-t border-slate-100">
+        <div class="p-2 text-center text-[15px] font-bold text-slate-400 italic">Chưa có công thức nào được tạo.</div>
+      </div>
+
+      <button onclick="window.renderLeaderboardAndFinish()" class="w-full bg-indigo-600 text-white font-black py-3.5 rounded-2xl btn-3d-purple uppercase tracking-wider text-xm mt-1">
+        Xem Tổng Kết Thành Tích <i class="fa-solid fa-trophy ml-1"></i>
+      </button>
+    </div>
+
+
+    <!-- ========================================== -->
+    <!-- MÀN HÌNH KẾT THÚC VÀ BẢNG XẾP HẠNG (SUMMARY) -->
+    <!-- ========================================== -->
+    <div id="act-6" class="activity-card space-y-5">
+      <div class="text-center space-y-1">
+        <div class="text-4xl animate-bounce">🏆</div>
+        <h2 class="text-xl font-black text-slate-800">Tốt Nghiệp Lớp Phân Số</h2>
+        <p class="text-[15px] font-semibold text-slate-400">Bé đã hoàn thành xuất sắc tất cả các thử thách tư duy!</p>
+      </div>
+
+      <!-- Khung thông tin cá nhân nhanh -->
+      <div class="grid grid-cols-2 gap-3 max-w-sm mx-auto text-center">
+        <div class="bg-emerald-50 border-2 border-emerald-200 p-2.5 rounded-xl">
+          <span class="text-[10px] font-extrabold text-emerald-600 uppercase tracking-widest">Điểm Của Bé</span>
+          <p class="text-base font-black text-emerald-700"><span id="v-total-xp">0</span> XP</p>
+        </div>
+        <div class="bg-purple-50 border-2 border-purple-200 p-2.5 rounded-xl">
+          <span class="text-[10px] font-extrabold text-purple-600 uppercase tracking-widest">Danh Hiệu Đạt Được</span>
+          <p id="v-final-rank" class="text-[15px] font-black text-purple-700">Tập Sự</p>
+        </div>
+      </div>
+
+      <!-- BẢNG XẾP HẠNG THI ĐUA ĐỘNG -->
+      <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-4 space-y-2.5 shadow-inner">
+        <div class="flex justify-between items-center text-xm font-black text-slate-500 uppercase tracking-wider border-b pb-1.5 border-slate-200">
+          <span>🥇 Bảng Xếp Hạng Lớp Học</span>
+          <span>Tổng Điểm</span>
+        </div>
+        
+        <!-- Danh sách các thành viên sẽ tự động sắp xếp bằng JS -->
+        <div id="leaderboard-list" class="space-y-1.5">
+          <!-- Nội dung bảng xếp hạng được kết xuất động ở đây -->
+        </div>
+      </div>
+
+      <button onclick="window.resetToBegin()" class="w-full bg-emerald-500 text-white font-black py-3.5 rounded-2xl btn-3d-green uppercase tracking-wider text-xm">
+        🔄 Chơi Lại Từ Đầu
+      </button>
+    </div>
+
+  </main>
+
+  <script>
+    let globalXP = 0;
+    let quizStageIdx = 0;
+    let selectedFlavorName = "Nước Ép Dưa Hấu 🍉";
+
+    // Danh sách "bạn học" ảo cố định để làm bảng xếp hạng thi đua
+    const virtualClassmates = [
+      { name: "Khỉ Con 🐒", xp: 55, isUser: false },
+      { name: "Voi Béo 🐘", xp: 30, isUser: false },
+      { name: "Thỏ Bông 🐰", xp: 45, isUser: false },
+      { name: "Gấu Ú 🐻", xp: 20, isUser: false }
+    ];
+
+    const quizQuestions = [
+      { t1: 1, m1: 4, t2: 2, m2: 4, op: '＋', choices: ['3/4', '3/8', '2/4', '1/4'], right: '3/4', hint: 'Mẫu số đã giống nhau (4), chỉ cần cộng tử số thôi!' },
+      { t1: 4, m1: 5, t2: 1, m2: 5, op: '－', choices: ['3/5', '3/0', '5/5', '2/5'], right: '3/5', hint: 'Khi trừ hai phân số cùng mẫu, hãy giữ nguyên mẫu số 5.' },
+      { t1: 2, m1: 6, t2: 3, m2: 6, op: '＋', choices: ['5/6', '5/12', '1/6', '4/6'], right: '5/6', hint: 'Hoàn hảo! Bé đã dần làm quen với tính toán phân số rồi.' }
+    ];
+
+    function updateHeaderUI() {
+      document.getElementById('global-xp').innerText = globalXP;
+      let rankTitle = "Học viên Tập Sự 🎓";
+      if(globalXP >= 20) rankTitle = "Chuyên Gia Đổ Nước 🍹";
+      if(globalXP >= 45) rankTitle = "Phù Thủy Phân Số 🦁";
+      document.getElementById('rank-badge').innerHTML = `<i class="fa-solid fa-graduation-cap"></i> ${rankTitle}`;
+    }
+
+    function triggerToast(text, success = true) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-icon').innerText = success ? "🎉" : "✨";
+      document.getElementById('toast-msg').innerText = text;
+      toast.className = `fixed top-5 right-5 z-50 transform opacity-100 transition-all duration-300 flex items-center gap-3 bg-white border-2 ${success ? 'border-green-400 text-green-700' : 'border-rose-400 text-rose-700'} p-4 rounded-2xl shadow-2xl max-w-sm translate-x-0`;
+      
+      setTimeout(() => {
+        toast.className = "fixed top-5 right-5 z-50 transform translate-x-80 opacity-0 transition-all duration-300 flex items-center gap-3 bg-white p-4 rounded-2xl shadow-2xl max-w-sm";
+      }, 2000);
+    }
+
+    window.changeActivity = function(actNum, addXP = 0) {
+      if(addXP > 0) {
+        globalXP += addXP;
+        updateHeaderUI();
+        triggerToast(`Tuyệt vời! Tuyệt vời! +${addXP} XP`, true);
+      }
+      document.querySelectorAll('.activity-card').forEach(card => card.classList.remove('active'));
+      const nextCard = document.getElementById(`act-${actNum}`);
+      if(nextCard) nextCard.classList.add('active');
+
+      if(actNum === 2) window.updateCupSimulation();
+      if(actNum === 3) loadQuizStage();
+      if(actNum === 5) window.updateCreativeFormula();
+    };
+
+    // LOGIC HOẠT ĐỘNG 2: THAY ĐỔI VẠCH CHIA CỐC LỚN
+    window.updateCupSimulation = function() {
+      const vachCount = parseInt(document.getElementById('slider-vach').value);
+      document.getElementById('txt-current-vach').innerText = `${vachCount} Vạch Chia`;
+
+      const container = document.getElementById('cup-dynamic-lines');
+      container.innerHTML = '';
+
+      for(let i = 1; i < vachCount; i++) {
+        const line = document.createElement('div');
+        line.className = "w-full h-[1px] bg-slate-800/40 absolute left-0 right-0";
+        line.style.bottom = `${(i * 100) / vachCount}%`;
+        container.appendChild(line);
+      }
+    };
+
+    window.verifyCupLines = function() {
+      const vachCount = parseInt(document.getElementById('slider-vach').value);
+      if(vachCount === 6 || vachCount === 12) {
+        confetti({ particleCount: 60, spread: 50 });
+        globalXP += 20;
+        updateHeaderUI();
+        triggerToast(`Chính xác! Mẫu số chung là ${vachCount}. Nước dâng vừa khít vạch! +20 XP`, true);
+        setTimeout(() => window.changeActivity(3, 0), 2000);
+      } else {
+        document.getElementById('act-2').classList.add('shake-anim');
+        triggerToast("Ối, mực nước lơ lửng không trúng vạch nào cả! Tìm số vạch khác chia hết cho cả 2 và 3 nhé.", false);
+        setTimeout(() => document.getElementById('act-2').classList.remove('shake-anim'), 500);
+      }
+    };
+
+    // LOGIC HOẠT ĐỘNG 3: TRẮC NGHIỆM VẬN DỤNG NHANH
+    function loadQuizStage() {
+      const q = quizQuestions[quizStageIdx];
+      document.getElementById('quiz-counter').innerText = `Câu ${quizStageIdx + 1}/3`;
+      document.getElementById('q-tuso1').innerText = q.t1;
+      document.getElementById('q-mauso1').innerText = q.m1;
+      document.getElementById('q-operator').innerText = q.op;
+      document.getElementById('q-tuso2').innerText = q.t2;
+      document.getElementById('q-mauso2').innerText = q.m2;
+
+      const btnBox = document.getElementById('quiz-grid-options');
+      btnBox.innerHTML = '';
+
+      q.choices.forEach(c => {
+        const btn = document.createElement('button');
+        btn.className = "p-3 bg-white border-2 border-slate-200 font-black text-sm rounded-xl text-slate-700 hover:bg-slate-50 btn-choice";
+        btn.innerText = c;
+        btn.onclick = () => {
+          if(c === q.right) {
+            btn.className = "p-3 bg-green-100 border-2 border-green-500 font-black text-sm rounded-xl text-green-700 shadow-inner";
+            confetti({ particleCount: 30, spread: 30 });
+            triggerToast(q.hint, true);
+            globalXP += 10;
+            updateHeaderUI();
+            setTimeout(() => {
+              quizStageIdx++;
+              if(quizStageIdx < quizQuestions.length) loadQuizStage();
+              else window.changeActivity(4, 0);
+            }, 1500);
+          } else {
+            btn.className = "p-3 bg-rose-100 border-2 border-rose-400 font-black text-sm rounded-xl text-rose-700";
+            triggerToast("Bé thử tính nhẩm lại xem sao nhé!", false);
+          }
+        };
+        btnBox.appendChild(btn);
+      });
+    }
+
+    // LOGIC HOẠT ĐỘNG 4: PHÂN TÍCH LỖI SAI CỦA BẠN VOI
+    window.checkAnalyzeSelection = function(rightChoice, element) {
+      if(rightChoice) {
+        element.className = "w-full p-3.5 bg-green-100 border-2 border-green-500 text-left rounded-xl text-xs font-bold text-green-800";
+        confetti({ particleCount: 50, spread: 40 });
+        setTimeout(() => window.changeActivity(5, 15), 1800);
+      } else {
+        element.className = "w-full p-3.5 bg-rose-100 border-2 border-rose-400 text-left rounded-xl text-xs font-bold text-rose-800";
+        triggerToast("Suy luận này chưa đúng, hãy giúp Voi sửa lại đúng bản chất nha!", false);
+      }
+    };
+
+    // LOGIC HOẠT ĐỘNG 5: TỰ SÁNG TẠO ĐỀ BÀI CỦA RIÊNG BÉ
+    window.selectFlavor = function(name, element) {
+      selectedFlavorName = name;
+      document.querySelectorAll('.theme-chip').forEach(chip => chip.classList.remove('selected'));
+      element.classList.add('selected');
+      window.updateCreativeFormula();
+    };
+
+    window.updateCreativeFormula = function() {
+      const t1 = parseInt(document.getElementById('cr-range-num').value);
+      const m1 = parseInt(document.getElementById('cr-range-den').value);
+      const t2 = parseInt(document.getElementById('cr-range-num2').value);
+      const m2 = parseInt(document.getElementById('cr-range-den2').value);
+
+      if (t1 >= m1) document.getElementById('cr-range-num').value = m1 - 1;
+      if (t2 >= m2) document.getElementById('cr-range-num2').value = m2 - 1;
+
+      const finalT1 = document.getElementById('cr-range-num').value;
+      const finalT2 = document.getElementById('cr-range-num2').value;
+
+      document.getElementById('lbl-cr-num').innerText = finalT1;
+      document.getElementById('lbl-cr-den').innerText = m1;
+      document.getElementById('lbl-cr-num2').innerText = finalT2;
+      document.getElementById('lbl-cr-den2').innerText = m2;
+
+      document.getElementById('creative-text-preview').innerHTML = `Đề toán: "Leo pha một ly nước có <span class='text-orange-500 font-black'>${finalT1}/${m1}</span> cốc là ${selectedFlavorName}, sau đó đổ thêm <span class='text-amber-500 font-black'>${finalT2}/${m2}</span> cốc nước lọc. Tính lượng nước trong cốc?"`;
+    };
+
+    window.publishProblem = function() {
+      const textFormula = document.getElementById('creative-text-preview').innerText;
+      const historyBox = document.getElementById('creative-history-box');
+      if (historyBox.innerHTML.includes("Chưa có công thức")) historyBox.innerHTML = "";
+
+      const div = document.createElement('div');
+      div.className = "p-2 bg-gradient-to-r from-orange-50 to-amber-50 border border-orange-200 rounded-xl text-[10px] font-bold text-slate-700 flex justify-between items-center gap-2";
+      div.innerHTML = `<span class="truncate"><i class="fa-solid fa-flask text-orange-500"></i> ${textFormula}</span><span class="text-emerald-700 bg-emerald-100 px-1.5 py-0.5 rounded text-[8px] font-black shrink-0">ĐÃ LƯU ✓</span>`;
+      historyBox.prepend(div);
+      
+      confetti({ particleCount: 30, colors: ['#f97316', '#eab308'] });
+      globalXP += 15;
+      updateHeaderUI();
+      triggerToast("Công thức toán học của bé đã được lưu! +15 XP", true);
+    };
+
+    // LOGIC HOẠT ĐỘNG 6: TẠO BẢNG XẾP HẠNG ĐỘNG VÀ KẾT THÚC
+    window.renderLeaderboardAndFinish = function() {
+      window.changeActivity(6, 0);
+      document.getElementById('v-total-xp').innerText = globalXP;
+      
+      let badgeFinal = "Học viên Tập Sự 🎓";
+      if(globalXP >= 35) badgeFinal = "Chuyên Gia Đổ Nước 🍹";
+      if(globalXP >= 60) badgeFinal = "Phù Thủy Phân Số 🦁";
+      document.getElementById('v-final-rank').innerText = badgeFinal;
+
+      // 1. Tạo danh sách bao gồm các bạn thú và chèn tài khoản của học sinh thực tế vào
+      const currentList = [...virtualClassmates, { name: "Sư Tử Leo (Bé đó) 🦁", xp: globalXP, isUser: true }];
+      
+      // 2. Tiến hành sắp xếp danh sách theo điểm số giảm dần
+      currentList.sort((a, b) => b.xp - a.xp);
+
+      // 3. Render giao diện bảng xếp hạng ra HTML kèm huy chương
+      const leaderboardContainer = document.getElementById('leaderboard-list');
+      leaderboardContainer.innerHTML = '';
+
+      currentList.forEach((player, idx) => {
+        const itemRow = document.createElement('div');
+        
+        // Thiết lập màu sắc nổi bật cho học sinh (User) đang chơi hoặc top 3 ngôi sao
+        let rowStyle = "bg-white border border-slate-200";
+        if(player.isUser) rowStyle = "bg-orange-100 border-2 border-orange-400 font-extrabold";
+        
+        let rankMedal = `<span class="w-5 text-center text-slate-400 font-bold text-xs">${idx + 1}</span>`;
+        if (idx === 0) rankMedal = "🥇";
+        if (idx === 1) rankMedal = "🥈";
+        if (idx === 2) rankMedal = "🥉";
+
+        itemRow.className = `flex justify-between items-center p-2 rounded-xl text-xs ${rowStyle}`;
+        itemRow.innerHTML = `
+          <div class="flex items-center gap-2">
+            ${rankMedal}
+            <span class="${player.isUser ? 'text-orange-800 font-black' : 'text-slate-700 font-bold'}">${player.name}</span>
+          </div>
+          <span class="font-black ${player.isUser ? 'text-orange-600' : 'text-slate-500'}">${player.xp} XP</span>
+        `;
+        leaderboardContainer.appendChild(itemRow);
+      });
+
+      // Hiệu ứng pháo hoa kéo dài liên tục ăn mừng thành tích
+      var duration = 2.5 * 1000;
+      var end = Date.now() + duration;
+      (function frame() {
+        confetti({ particleCount: 4, angle: 60, spread: 55, origin: { x: 0, y: 0.85 } });
+        confetti({ particleCount: 4, angle: 120, spread: 55, origin: { x: 1, y: 0.85 } });
+        if (Date.now() < end) requestAnimationFrame(frame);
+      }());
+    };
+
+    window.resetToBegin = function() {
+      globalXP = 0;
+      quizStageIdx = 0;
+      updateHeaderUI();
+      document.getElementById('creative-history-box').innerHTML = `<div class="p-2 text-center text-[10px] font-bold text-slate-400 italic">Chưa có công thức nào được tạo.</div>`;
+      window.changeActivity(1, 0);
+    };
+  </script>
+</body>
+</html>
